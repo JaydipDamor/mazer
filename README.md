@@ -4,8 +4,8 @@ A front-end skill assessment: take [Mazer](https://github.com/zuramai/mazer) —
 open-source Bootstrap 5 admin template — and adapt it into a working **Sales / CRM
 dashboard** whose components are bound to external data rather than hard-coded markup.
 
-> **Live demo:** _(set after the first deploy — see [Deployment](#deployment))_
-> `https://<your-username>.github.io/mazer/`
+> **Live demo:** https://jaydipdamor.github.io/mazer/
+> **Source:** https://github.com/JaydipDamor/mazer
 
 Upstream Mazer is MIT licensed and remains credited in `LICENSE` and the page footer.
 
@@ -53,7 +53,7 @@ retry, a dark mode that re-themes the charts live, and layouts that hold from 39
 **Requirements:** Node 18+ (built and tested on Node 22).
 
 ```bash
-git clone https://github.com/<your-username>/mazer.git
+git clone https://github.com/JaydipDamor/mazer.git
 cd mazer
 
 # See the note below — a plain `npm install` fails on this project.
