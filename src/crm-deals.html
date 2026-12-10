@@ -1,0 +1,59 @@
+{% set title = 'Pipeline' %}
+{% set filename = 'crm-deals.html' %}
+
+{% extends 'src/layouts/master.html' %}
+
+{% block content %}
+<div class="page-heading">
+    <div class="sp-page-header">
+        <div>
+            <h3>Pipeline</h3>
+            <p class="sp-page-subtitle">
+                Drag a deal between stages — or focus a card and use <kbd>&larr;</kbd> / <kbd>&rarr;</kbd>.
+                Totals recalculate live.
+            </p>
+        </div>
+        <div class="sp-page-actions">
+            <span class="sp-stamp d-none" id="board-dirty">
+                <i class="bi bi-pencil-fill"></i><span>Unsaved changes</span>
+            </span>
+            <button class="btn btn-outline-secondary btn-sm" type="button" id="reset-board" disabled>
+                <i class="bi bi-arrow-counterclockwise me-1"></i>Reset board
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="page-content">
+    <!-- Derived totals: recomputed on every filter and every move -->
+    <section class="row g-3 mb-1" id="pipeline-summary" aria-label="Pipeline summary"></section>
+
+    <section class="row">
+        <div class="col-12">
+            <div class="card sp-card">
+                <div class="sp-filters">
+                    <div class="sp-search">
+                        <i class="bi bi-search"></i>
+                        <label for="search-deals" class="visually-hidden">Search deals</label>
+                        <input type="search" class="form-control" id="search-deals"
+                               placeholder="Search company, contact, owner&hellip;" autocomplete="off">
+                    </div>
+
+                    <label for="filter-owner" class="visually-hidden">Filter by owner</label>
+                    <select class="form-select" id="filter-owner">
+                        <option value="">All owners</option>
+                    </select>
+                </div>
+
+                <div class="card-body">
+                    <div class="sp-kanban" id="kanban" role="list" aria-label="Deal pipeline board"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block js %}
+<script src="assets/js/crm/deals.js" type="module"></script>
+{% endblock %}
