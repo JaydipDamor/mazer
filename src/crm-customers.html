@@ -1,0 +1,71 @@
+{% set title = 'Customers' %}
+{% set filename = 'crm-customers.html' %}
+
+{% extends 'src/layouts/master.html' %}
+
+{% block content %}
+<div class="page-heading">
+    <div class="sp-page-header">
+        <div>
+            <h3>Customers</h3>
+            <p class="sp-page-subtitle">Accounts, health and renewals. Select a card for the full record.</p>
+        </div>
+        <div class="sp-page-actions">
+            <span class="sp-result-count" id="result-count"></span>
+            <button class="btn btn-outline-secondary btn-sm" type="button" id="clear-filters">
+                <i class="bi bi-x-circle me-1"></i>Clear filters
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="page-content">
+    <section class="row g-3 mb-1" id="customer-summary" aria-label="Customer summary"></section>
+
+    <section class="row">
+        <div class="col-12">
+            <div class="card sp-card mb-3">
+                <div class="sp-filters border-bottom-0">
+                    <div class="sp-search">
+                        <i class="bi bi-search"></i>
+                        <label for="search-customers" class="visually-hidden">Search customers</label>
+                        <input type="search" class="form-control" id="search-customers"
+                               placeholder="Search company, contact, industry&hellip;" autocomplete="off">
+                    </div>
+
+                    <label for="filter-plan" class="visually-hidden">Filter by plan</label>
+                    <select class="form-select" id="filter-plan"><option value="">All plans</option></select>
+
+                    <label for="filter-status" class="visually-hidden">Filter by status</label>
+                    <select class="form-select" id="filter-status"><option value="">All statuses</option></select>
+
+                    <label for="sort-by" class="visually-hidden">Sort by</label>
+                    <select class="form-select" id="sort-by"></select>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="row g-3" id="customer-grid" aria-label="Customer list"></section>
+</div>
+
+<!-- Detail modal: one instance, populated on demand -->
+<div class="modal fade" id="customer-modal" tabindex="-1" aria-labelledby="customer-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="customer-modal-title">Customer</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="customer-modal-body"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script src="assets/js/crm/customers.js" type="module"></script>
+{% endblock %}
