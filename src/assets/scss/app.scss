@@ -1,3 +1,7 @@
+// SalesPulse brand overrides — imported BEFORE Mazer's variables so that
+// every `!default` value below picks up the brand palette.
+@import "./brand";
+
 // Import mazer Variables
 @import "./variables";
 
@@ -19,3 +23,6 @@ body .bi::before, [class^=bi-]::before, [class*=" bi-"]::before {
 
 // Mazer CSS
 @import "./mazer";
+
+// SalesPulse custom components (KPI tiles, kanban, states, data table)
+@import "./salespulse";

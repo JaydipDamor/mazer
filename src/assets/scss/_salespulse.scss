@@ -1,0 +1,861 @@
+// ===================================================================
+// SalesPulse — custom components added on top of Mazer
+// ===================================================================
+//
+// Every new component is namespaced `sp-` so it never collides with Mazer or
+// Bootstrap, and a future upstream merge touches none of it.
+//
+// Theming is done with CSS custom properties rather than Sass branching.
+// Mazer compiles a separate dark stylesheet that wraps everything in
+// `html[data-bs-theme="dark"]`; by reading tokens at runtime these components
+// follow the dark-mode toggle from a single import in `app.scss`.
+
+:root {
+  --sp-surface:        #ffffff;
+  --sp-surface-subtle: #f4f6fb;
+  --sp-border:         #e8ecf5;
+  --sp-text:           #25304a;
+  --sp-text-muted:     #8491aa;
+  --sp-shadow:         0 2px 14px rgba(37, 48, 74, .06);
+  --sp-shadow-hover:   0 10px 28px rgba(37, 48, 74, .12);
+  --sp-skeleton-base:  #edf0f7;
+  --sp-skeleton-sheen: #f8fafc;
+  --sp-brand:          #4a62f5;
+  --sp-accent:         #17c3b2;
+}
+
+html[data-bs-theme="dark"] {
+  --sp-surface:        #1f2333;
+  --sp-surface-subtle: #191c29;
+  --sp-border:         #2d3345;
+  --sp-text:           #e7ebf5;
+  --sp-text-muted:     #9aa5bd;
+  --sp-shadow:         0 2px 14px rgba(0, 0, 0, .35);
+  --sp-shadow-hover:   0 10px 28px rgba(0, 0, 0, .45);
+  --sp-skeleton-base:  #272c3d;
+  --sp-skeleton-sheen: #333a50;
+}
+
+// -------------------------------------------------------------------
+// 1. Page header
+// -------------------------------------------------------------------
+.sp-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+
+  h3 {
+    margin-bottom: .15rem;
+    font-weight: 700;
+    letter-spacing: -.01em;
+  }
+
+  .sp-page-subtitle {
+    margin-bottom: 0;
+    color: var(--sp-text-muted);
+    font-size: .875rem;
+  }
+
+  .sp-page-actions {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex-wrap: wrap;
+  }
+}
+
+// Timestamp chip ("Updated 2 hours ago")
+.sp-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .3rem .65rem;
+  border: 1px solid var(--sp-border);
+  border-radius: 999px;
+  background: var(--sp-surface);
+  color: var(--sp-text-muted);
+  font-size: .78rem;
+  white-space: nowrap;
+}
+
+// -------------------------------------------------------------------
+// 2. KPI tiles
+// -------------------------------------------------------------------
+.sp-kpi {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--sp-border);
+  border-radius: .9rem;
+  background: var(--sp-surface);
+  box-shadow: var(--sp-shadow);
+  transition: transform .18s ease, box-shadow .18s ease;
+
+  // Accent rule along the top, tinted per KPI via .sp-kpi-<variant>
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--sp-kpi-accent, var(--sp-brand));
+  }
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--sp-shadow-hover);
+  }
+
+  &-body {
+    padding: 1.15rem 1.25rem .5rem;
+  }
+
+  &-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+  }
+
+  &-label {
+    margin: 0;
+    min-height: 2.4em;          // two lines: keeps values aligned across a row
+    display: flex;
+    align-items: flex-start;
+    color: var(--sp-text-muted);
+    font-size: .8rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+
+  &-icon {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    flex: 0 0 2.4rem;
+    border-radius: .7rem;
+    background: var(--sp-kpi-tint, rgba(74, 98, 245, .12));
+    color: var(--sp-kpi-accent, var(--sp-brand));
+    font-size: 1.1rem;
+  }
+
+  &-value {
+    margin: .55rem 0 .3rem;
+    color: var(--sp-text);
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -.02em;
+  }
+
+  &-foot {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    font-size: .8rem;
+    color: var(--sp-text-muted);
+  }
+
+  &-spark {
+    margin: 0 -.25rem -.35rem;
+    min-height: 54px;
+  }
+}
+
+// Per-KPI accent colours
+@each $name, $color in (primary: #4a62f5, info: #45aaf2, warning: #f6a609, success: #16a34a, danger: #f05454) {
+  .sp-kpi-#{$name} {
+    --sp-kpi-accent: #{$color};
+    --sp-kpi-tint: #{rgba($color, .13)};
+  }
+}
+
+.sp-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: .2rem;
+  font-weight: 700;
+
+  &.is-up   { color: #16a34a; }
+  &.is-down { color: #f05454; }
+  &.is-flat { color: var(--sp-text-muted); }
+}
+
+// -------------------------------------------------------------------
+// 3. Loading / empty / error states
+// -------------------------------------------------------------------
+.sp-skeleton {
+  display: block;
+  width: 100%;
+  border-radius: .4rem;
+  background: linear-gradient(
+    90deg,
+    var(--sp-skeleton-base) 25%,
+    var(--sp-skeleton-sheen) 37%,
+    var(--sp-skeleton-base) 63%
+  );
+  background-size: 400% 100%;
+  animation: sp-shimmer 1.4s ease infinite;
+}
+
+.sp-skeleton-text { height: .85rem; }
+
+.sp-skeleton-row td { vertical-align: middle; }
+
+@keyframes sp-shimmer {
+  0%   { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+// Honour users who ask the OS to reduce motion.
+@media (prefers-reduced-motion: reduce) {
+  .sp-skeleton { animation: none; }
+  .sp-kpi,
+  .sp-kanban-card,
+  .sp-customer-card { transition: none; }
+}
+
+.sp-state {
+  color: var(--sp-text-muted);
+
+  &-icon {
+    font-size: 2.25rem;
+    opacity: .55;
+  }
+
+  h6 { color: var(--sp-text); }
+}
+
+// -------------------------------------------------------------------
+// 4. Filter bar (search + selects above a table)
+// -------------------------------------------------------------------
+.sp-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem;
+  padding: .9rem 1.1rem;
+  border-bottom: 1px solid var(--sp-border);
+
+  .sp-search {
+    position: relative;
+    flex: 1 1 240px;
+    min-width: 180px;
+
+    .bi {
+      position: absolute;
+      top: 50%;
+      left: .8rem;
+      transform: translateY(-50%);
+      color: var(--sp-text-muted);
+      pointer-events: none;
+    }
+
+    .form-control { padding-left: 2.3rem; }
+  }
+
+  .form-select { flex: 0 1 165px; }
+}
+
+.sp-result-count {
+  color: var(--sp-text-muted);
+  font-size: .82rem;
+  white-space: nowrap;
+}
+
+// -------------------------------------------------------------------
+// 5. Data table
+// -------------------------------------------------------------------
+.sp-table {
+  margin-bottom: 0;
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--sp-surface-subtle);
+    color: var(--sp-text-muted);
+    font-size: .74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--sp-border);
+  }
+
+  tbody td {
+    vertical-align: middle;
+    border-bottom: 1px solid var(--sp-border);
+  }
+
+  tbody tr:last-child td { border-bottom: 0; }
+}
+
+// Sortable column headers
+.sp-sortable {
+  cursor: pointer;
+  user-select: none;
+
+  &::after {
+    content: "\F0DC";          // bi-chevron-expand
+    font-family: bootstrap-icons, sans-serif;
+    margin-left: .35rem;
+    font-size: .7em;
+    opacity: .35;
+  }
+
+  &:hover::after { opacity: .7; }
+
+  &[aria-sort="ascending"]::after  { content: "\F235"; opacity: 1; }  // bi-sort-up
+  &[aria-sort="descending"]::after { content: "\F229"; opacity: 1; }  // bi-sort-down
+
+  &:focus-visible {
+    outline: 2px solid var(--sp-brand);
+    outline-offset: -2px;
+  }
+}
+
+.sp-cell-person {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  min-width: 0;
+
+  .sp-cell-name {
+    margin: 0;
+    color: var(--sp-text);
+    font-weight: 700;
+    font-size: .88rem;
+    line-height: 1.25;
+  }
+
+  .sp-cell-sub {
+    margin: 0;
+    color: var(--sp-text-muted);
+    font-size: .78rem;
+    line-height: 1.25;
+  }
+}
+
+// Lead score: number + inline meter
+.sp-score {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-width: 90px;
+
+  &-value {
+    font-weight: 700;
+    font-size: .85rem;
+    color: var(--sp-text);
+  }
+
+  .progress {
+    flex: 1;
+    min-width: 42px;
+    background: var(--sp-skeleton-base);
+  }
+}
+
+// -------------------------------------------------------------------
+// 6. Pagination footer
+// -------------------------------------------------------------------
+.sp-table-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .85rem 1.1rem;
+  border-top: 1px solid var(--sp-border);
+
+  .pagination { margin-bottom: 0; }
+}
+
+// -------------------------------------------------------------------
+// 7. Kanban pipeline board
+// -------------------------------------------------------------------
+.sp-kanban {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(240px, 1fr);
+  gap: .75rem;
+  overflow-x: auto;
+  padding-bottom: .75rem;
+  scroll-snap-type: x proximity;
+
+  // On a wide desktop every stage fits, so drop the horizontal scroll.
+  @media (min-width: 1400px) {
+    grid-auto-columns: minmax(0, 1fr);
+    overflow-x: visible;
+  }
+
+  // Stack into one column on small screens instead of forcing a scroll.
+  @media (max-width: 767.98px) {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    overflow-x: visible;
+  }
+}
+
+.sp-kanban-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  scroll-snap-align: start;
+  border: 1px solid var(--sp-border);
+  border-radius: .9rem;
+  background: var(--sp-surface-subtle);
+
+  &-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    min-height: 3.1rem;         // absorbs a wrapped stage name
+    padding: .85rem 1rem .6rem;
+    border-bottom: 1px solid var(--sp-border);
+  }
+
+  &-title {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    margin: 0;
+    color: var(--sp-text);
+    font-size: .82rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: .02em;
+  }
+
+  &-dot { flex: 0 0 auto; }
+
+  &-dot {
+    width: .55rem;
+    height: .55rem;
+    border-radius: 50%;
+    background: var(--sp-col-accent, var(--sp-brand));
+  }
+
+  &-total {
+    padding: .7rem 1rem 0;
+    color: var(--sp-text-muted);
+    font-size: .78rem;
+  }
+
+  &-body {
+    flex: 1;
+    min-height: 90px;
+    padding: .75rem;
+    display: flex;
+    flex-direction: column;
+    gap: .65rem;
+  }
+
+  // Highlighted while a card is dragged over it
+  &.is-dropzone {
+    border-color: var(--sp-brand);
+    box-shadow: inset 0 0 0 1px var(--sp-brand);
+  }
+}
+
+.sp-kanban-card {
+  padding: .8rem .9rem;
+  border: 1px solid var(--sp-border);
+  border-left: 3px solid var(--sp-col-accent, var(--sp-brand));
+  border-radius: .6rem;
+  background: var(--sp-surface);
+  box-shadow: var(--sp-shadow);
+  cursor: grab;
+  transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--sp-shadow-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sp-brand);
+    outline-offset: 2px;
+  }
+
+  &.is-dragging {
+    opacity: .45;
+    cursor: grabbing;
+  }
+
+  &-title {
+    margin: 0 0 .15rem;
+    color: var(--sp-text);
+    font-size: .86rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  &-company {
+    margin: 0 0 .6rem;
+    color: var(--sp-text-muted);
+    font-size: .77rem;
+  }
+
+  &-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    margin-top: .55rem;
+    font-size: .78rem;
+    color: var(--sp-text-muted);
+  }
+
+  &-value {
+    color: var(--sp-text);
+    font-weight: 800;
+    font-size: .95rem;
+  }
+}
+
+// -------------------------------------------------------------------
+// 8. Activity feed
+// -------------------------------------------------------------------
+.sp-activity {
+  position: relative;
+  margin: 0;
+  padding: 0 0 0 .25rem;
+  list-style: none;
+
+  &-item {
+    position: relative;
+    display: flex;
+    gap: .85rem;
+    padding: 0 0 1.1rem 0;
+
+    // Connector line between entries
+    &:not(:last-child)::before {
+      content: "";
+      position: absolute;
+      top: 2.1rem;
+      left: .95rem;
+      bottom: .15rem;
+      width: 2px;
+      background: var(--sp-border);
+    }
+
+    &:last-child { padding-bottom: 0; }
+  }
+
+  &-icon {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 1.95rem;
+    height: 1.95rem;
+    flex: 0 0 1.95rem;
+    border-radius: 50%;
+    font-size: .8rem;
+    color: #fff;
+  }
+
+  &-text {
+    margin: 0;
+    color: var(--sp-text);
+    font-size: .85rem;
+    line-height: 1.45;
+
+    strong { font-weight: 700; }
+  }
+
+  &-time {
+    color: var(--sp-text-muted);
+    font-size: .76rem;
+  }
+}
+
+// -------------------------------------------------------------------
+// 9. Leaderboard
+// -------------------------------------------------------------------
+.sp-rep {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  padding: .7rem 0;
+  border-bottom: 1px solid var(--sp-border);
+
+  &:last-child { border-bottom: 0; }
+
+  &-rank {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex: 0 0 1.5rem;
+    border-radius: .4rem;
+    background: var(--sp-surface-subtle);
+    color: var(--sp-text-muted);
+    font-size: .75rem;
+    font-weight: 800;
+  }
+
+  &:first-child &-rank,
+  &-rank.is-top {
+    background: rgba(246, 166, 9, .16);
+    color: #b97b05;
+  }
+
+  &-body { flex: 1; min-width: 0; }
+
+  &-name {
+    margin: 0;
+    color: var(--sp-text);
+    font-weight: 700;
+    font-size: .86rem;
+  }
+
+  &-meta {
+    margin: 0;
+    color: var(--sp-text-muted);
+    font-size: .76rem;
+  }
+
+  &-value {
+    text-align: right;
+    white-space: nowrap;
+
+    .sp-rep-amount {
+      display: block;
+      color: var(--sp-text);
+      font-weight: 800;
+      font-size: .88rem;
+    }
+  }
+}
+
+// -------------------------------------------------------------------
+// 10. Customer cards
+// -------------------------------------------------------------------
+.sp-customer-card {
+  height: 100%;
+  border: 1px solid var(--sp-border);
+  border-radius: .9rem;
+  background: var(--sp-surface);
+  box-shadow: var(--sp-shadow);
+  transition: transform .18s ease, box-shadow .18s ease;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    transform: translateY(-3px);
+    box-shadow: var(--sp-shadow-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sp-brand);
+    outline-offset: 2px;
+  }
+
+  &-head {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    padding: 1rem 1.1rem .4rem;
+  }
+
+  &-logo {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: 0 0 2.75rem;
+    border-radius: .7rem;
+    background: linear-gradient(135deg, var(--sp-brand), var(--sp-accent));
+    color: #fff;
+    font-weight: 800;
+    font-size: .95rem;
+    letter-spacing: .02em;
+  }
+
+  &-name {
+    margin: 0;
+    color: var(--sp-text);
+    font-weight: 700;
+    font-size: .95rem;
+    line-height: 1.3;
+  }
+
+  &-industry {
+    margin: 0;
+    color: var(--sp-text-muted);
+    font-size: .77rem;
+  }
+
+  &-body { padding: .6rem 1.1rem 1.1rem; }
+
+  &-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .6rem;
+    margin: .85rem 0 .75rem;
+  }
+
+  &-stat {
+    padding: .5rem .6rem;
+    border-radius: .5rem;
+    background: var(--sp-surface-subtle);
+
+    dt {
+      margin: 0;
+      color: var(--sp-text-muted);
+      font-size: .7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    dd {
+      margin: .1rem 0 0;
+      color: var(--sp-text);
+      font-weight: 800;
+      font-size: .95rem;
+    }
+  }
+}
+
+// Health meter label row
+.sp-meter-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: .3rem;
+  color: var(--sp-text-muted);
+  font-size: .74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+// -------------------------------------------------------------------
+// 11. Detail modal
+// -------------------------------------------------------------------
+.sp-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: .9rem;
+  margin: 0;
+
+  dt {
+    color: var(--sp-text-muted);
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+
+  dd {
+    margin: .15rem 0 0;
+    color: var(--sp-text);
+    font-size: .9rem;
+    font-weight: 600;
+    word-break: break-word;
+  }
+}
+
+// -------------------------------------------------------------------
+// 12. Sidebar brand lockup
+// -------------------------------------------------------------------
+.sp-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  text-decoration: none;
+
+  &-icon {
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    flex: 0 0 2.1rem;
+    border-radius: .6rem;
+    background: linear-gradient(135deg, var(--sp-brand), var(--sp-accent));
+    color: #fff;
+    font-size: 1.05rem;
+  }
+
+  &-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.05;
+  }
+
+  &-name {
+    color: var(--sp-text);
+    font-weight: 800;
+    font-size: 1.02rem;
+    letter-spacing: -.01em;
+  }
+
+  &-sub {
+    color: var(--sp-text-muted);
+    font-size: .64rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .09em;
+  }
+}
+
+// -------------------------------------------------------------------
+// 13. Card chrome shared by the CRM pages
+// -------------------------------------------------------------------
+.sp-card {
+  border: 1px solid var(--sp-border);
+  border-radius: .9rem;
+  background: var(--sp-surface);
+  box-shadow: var(--sp-shadow);
+
+  > .card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: 1rem 1.15rem .35rem;
+    border-bottom: 0;
+
+    h4 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--sp-text);
+    }
+  }
+
+  // Tables sit flush with the card edge
+  > .card-body.p-0 > .table-responsive { border-radius: 0 0 .9rem .9rem; }
+}
+
+.sp-card-subtitle {
+  margin: .1rem 0 0;
+  color: var(--sp-text-muted);
+  font-size: .78rem;
+  font-weight: 400;
+  flex-basis: 100%;
+}
+
+// -------------------------------------------------------------------
+// 14. Small utilities Bootstrap does not ship
+// -------------------------------------------------------------------
+.min-w-0 { min-width: 0; }
+
+// -------------------------------------------------------------------
+// 15. Layout spacing
+// -------------------------------------------------------------------
+// Mazer's footer sits flush against the last row of content; give every
+// CRM page a little breathing room above it.
+.page-content > section:last-child { margin-bottom: 1.5rem; }

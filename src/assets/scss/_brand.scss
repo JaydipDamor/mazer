@@ -1,0 +1,62 @@
+// ===================================================================
+// SalesPulse — brand variable overrides
+// ===================================================================
+//
+// Mazer declares every variable in `_variables.scss` with `!default`, so this
+// file only has to be imported FIRST and its values win. Nothing in Mazer's
+// own `_variables.scss` is edited, which keeps `git diff` against upstream
+// readable and makes pulling future Mazer releases a clean merge.
+//
+// Contains variable declarations only — no CSS is emitted here.
+
+// --- Core palette ---------------------------------------------------
+$blue:      #4a62f5;   // brand indigo, drives $primary
+$teal:      #17c3b2;   // accent
+$green:     #16a34a;
+$yellow:    #f6a609;
+$red:       #f05454;
+$cyan:      #45aaf2;
+
+$primary:   $blue;
+$secondary: #78839b;
+$success:   $green;
+$info:      $cyan;
+$warning:   $yellow;
+$danger:    $red;
+
+// --- Surfaces -------------------------------------------------------
+$body-bg:      #f4f6fb;
+$body-color:   #5a6782;
+
+// --- Typography -----------------------------------------------------
+$font-family-base: "Nunito";
+$headings-font-weight: 700;
+
+// --- Shape ----------------------------------------------------------
+// Slightly softer than stock Mazer, applied consistently across cards,
+// buttons, inputs and badges.
+$border-radius:    .55rem;
+$border-radius-sm: .4rem;
+$border-radius-lg: .85rem;
+$border-radius-xl: 1.1rem;
+
+// --- Soft tints used by Mazer's badge/alert/button helpers ----------
+$theme-colors-light: (
+  'primary':   #e8ebff,
+  'secondary': #eceef3,
+  'success':   #dcfce7,
+  'danger':    #ffe4e4,
+  'warning':   #fff5db,
+  'info':      #e3f2fe,
+  'dark':      #e3e3e3
+);
+
+// --- Sidebar --------------------------------------------------------
+$sidebar-bg:               #ffffff;
+$sidebar-link-color:       #41506b;
+$sidebar-link-hover-bg:    #eef1fe;
+$sidebar-link-hover-color: $primary;
+
+// --- Auth / error pages --------------------------------------------
+$page-auth-right-bg: linear-gradient(135deg, #4a62f5, #17c3b2);
+$page-error-bg:      #eef1fe;

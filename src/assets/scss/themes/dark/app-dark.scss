@@ -1,5 +1,7 @@
 // Import mazer Variables
 
+// SalesPulse brand overrides — must precede Mazer's variables here too.
+@import "./../../brand";
 @import "./../../variables";
 @import "~bootstrap/scss/functions";
 @import "~bootstrap/scss/variables";
