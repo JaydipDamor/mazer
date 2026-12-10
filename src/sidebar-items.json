@@ -1,12 +1,31 @@
 [
   {
-    "name": "Menu",
+    "name": "SalesPulse",
     "isTitle": true
   },
   {
     "name": "Dashboard",
     "url": "index.html",
-    "icon": "grid-fill"
+    "icon": "grid-1x2-fill"
+  },
+  {
+    "name": "Leads",
+    "url": "crm-leads.html",
+    "icon": "person-lines-fill"
+  },
+  {
+    "name": "Pipeline",
+    "url": "crm-deals.html",
+    "icon": "kanban-fill"
+  },
+  {
+    "name": "Customers",
+    "url": "crm-customers.html",
+    "icon": "building-fill"
+  },
+  {
+    "name": "Mazer Reference",
+    "isTitle": true
   },
   {
     "name": "Components",
@@ -327,14 +346,14 @@
         "name": "JS Vector Map",
         "url": "ui-map-jsvectormap.html"
       },
-			{
-				"name": "Leaflet Map",
-				"url": "ui-map-leaflet.html"
-			},
-			{
-				"name": "OpenLayers Map",
-				"url": "ui-map-openlayers.html"
-			}
+      {
+        "name": "Leaflet Map",
+        "url": "ui-map-leaflet.html"
+      },
+      {
+        "name": "OpenLayers Map",
+        "url": "ui-map-openlayers.html"
+      }
     ]
   },
   {

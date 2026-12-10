@@ -5,6 +5,21 @@
 		"icon": "grid-fill"
 	},
 	{
+		"name": "Leads",
+		"url": "crm-leads.html",
+		"icon": "person-lines-fill"
+	},
+	{
+		"name": "Pipeline",
+		"url": "crm-deals.html",
+		"icon": "kanban-fill"
+	},
+	{
+		"name": "Customers",
+		"url": "crm-customers.html",
+		"icon": "building-fill"
+	},
+	{
 		"name": "Components",
 		"key": "component",
 		"icon": "stack",
