@@ -1,0 +1,62 @@
+# Builds the customised Mazer dashboard and publishes dist/ to GitHub Pages.
+#
+# One-time setup in the fork: Settings -> Pages -> "Build and deployment" ->
+# Source: "GitHub Actions". No gh-pages branch and no committed dist/ needed.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Let a newer push cancel an in-flight deploy, but never two at once.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Mazer 2.3.1 pins vite 5 while vite-plugin-static-copy@0.13 still
+      # declares a peer range of vite ^3 || ^4, so npm needs --legacy-peer-deps.
+      # --ignore-scripts skips summernote's `prepare: husky install`, which
+      # fails because husky is not in the dependency tree.
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps --ignore-scripts
+
+      # --ignore-scripts also skips esbuild's postinstall, which is what places
+      # its platform binary; rebuild just that package to restore it.
+      - name: Restore esbuild binary
+        run: npm rebuild esbuild
+
+      - name: Build
+        run: npm run build
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
