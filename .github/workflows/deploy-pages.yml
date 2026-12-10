@@ -44,7 +44,11 @@ jobs:
       - name: Build
         run: npm run build
 
+      # enablement: true lets the workflow turn Pages on itself via the API,
+      # so a fresh fork does not need the Settings -> Pages toggle flipped by hand.
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - uses: actions/upload-pages-artifact@v3
         with:
