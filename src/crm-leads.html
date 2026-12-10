@@ -1,0 +1,90 @@
+{% set title = 'Leads' %}
+{% set filename = 'crm-leads.html' %}
+
+{% extends 'src/layouts/master.html' %}
+
+{% block content %}
+<div class="page-heading">
+    <div class="sp-page-header">
+        <div>
+            <h3>Leads</h3>
+            <p class="sp-page-subtitle">Search, filter and sort the full lead list — all loaded from the JSON feed.</p>
+        </div>
+        <div class="sp-page-actions">
+            <button class="btn btn-outline-secondary btn-sm" type="button" id="clear-filters">
+                <i class="bi bi-x-circle me-1"></i>Clear filters
+            </button>
+            <button class="btn btn-primary btn-sm" type="button" id="export-csv">
+                <i class="bi bi-download me-1"></i>Export CSV
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="page-content">
+    <section class="row">
+        <div class="col-12">
+            <div class="card sp-card" id="leads-card">
+
+                <div class="sp-filters">
+                    <div class="sp-search">
+                        <i class="bi bi-search"></i>
+                        <label for="search-leads" class="visually-hidden">Search leads</label>
+                        <input type="search" class="form-control" id="search-leads"
+                               placeholder="Search name, company, email, owner&hellip;" autocomplete="off">
+                    </div>
+
+                    <label for="filter-status" class="visually-hidden">Filter by status</label>
+                    <select class="form-select" id="filter-status">
+                        <option value="">All statuses</option>
+                    </select>
+
+                    <label for="filter-source" class="visually-hidden">Filter by source</label>
+                    <select class="form-select" id="filter-source">
+                        <option value="">All sources</option>
+                    </select>
+
+                    <span class="sp-result-count ms-auto" id="result-count"></span>
+                </div>
+
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table sp-table mb-0">
+                            <thead id="leads-head">
+                                <tr>
+                                    <th scope="col" class="sp-sortable" data-sort="name"
+                                        tabindex="0" role="button" aria-sort="none">Lead</th>
+                                    <th scope="col" class="sp-sortable" data-sort="company"
+                                        tabindex="0" role="button" aria-sort="none">Company</th>
+                                    <th scope="col" class="d-none d-xl-table-cell">Contact</th>
+                                    <th scope="col" class="sp-sortable d-none d-lg-table-cell" data-sort="source"
+                                        tabindex="0" role="button" aria-sort="none">Source</th>
+                                    <th scope="col" class="sp-sortable" data-sort="status"
+                                        tabindex="0" role="button" aria-sort="none">Status</th>
+                                    <th scope="col" class="sp-sortable" data-sort="score"
+                                        tabindex="0" role="button" aria-sort="none">Score</th>
+                                    <th scope="col" class="sp-sortable text-end" data-sort="value"
+                                        tabindex="0" role="button" aria-sort="none">Value</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leads-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="sp-table-foot">
+                    <span class="sp-result-count d-none d-sm-inline">
+                        Click any column header to sort &middot; filters are kept in the URL
+                    </span>
+                    <div id="leads-pagination"></div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block js %}
+<script src="assets/js/crm/leads.js" type="module"></script>
+{% endblock %}
